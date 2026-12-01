@@ -17,6 +17,10 @@ from selektor_dataset import SelektorDataset
 from jendela_anotasi import JendelaAnotasi
 from pengekspor_dataset import PengeksporDataset
 from tkinter import simpledialog
+from ringkasan_anotasi import RingkasanAnotasi
+from anotasi_massal import AnotasiMassal
+from jendela_deteksi import JendelaDeteksi
+from evaluasi_model import EvaluasiModel
 
 from dataset_model_awal import DatasetModelAwal
 from model_anotasi import ModelAnotasi
@@ -48,6 +52,124 @@ class AplikasiAudit:
         self.buat_tampilan()
         self.muat_dataset()
         self.window.protocol("WM_DELETE_WINDOW", self.tutup_aplikasi)
+
+    def usulkan_anotasi_massal(self):
+        if TugasLatar.cegah_tutup(self.window):
+            return
+
+        if self.sibuk:
+            messagebox.showinfo(
+                "Proses berlangsung",
+                "Tunggu sampai audit atau ekspor selesai.",
+                parent=self.window,
+            )
+            return
+
+        folder = filedialog.askdirectory(
+            parent=self.window,
+            title="Pilih folder hasil Ekspor untuk Anotasi",
+            initialdir=self.root.parent,
+        )
+
+        if not folder:
+            return
+
+        model_path = filedialog.askopenfilename(
+            parent=self.window,
+            title="Pilih best.pt hasil Latih Model Awal",
+            initialdir=Path(folder) / "pelatihan",
+            filetypes=[("Bobot YOLO", "*.pt")],
+        )
+
+        if not model_path:
+            return
+
+        batas = simpledialog.askinteger(
+            "Jumlah gambar",
+            "Maksimum gambar train yang diproses kali ini:",
+            initialvalue=50,
+            minvalue=1,
+            maxvalue=2000,
+            parent=self.window,
+        )
+
+        if batas is None:
+            return
+
+        confidence = simpledialog.askfloat(
+            "Ambang prediksi",
+            "Confidence antara 0,01 dan 0,99:",
+            initialvalue=0.25,
+            minvalue=0.01,
+            maxvalue=0.99,
+            parent=self.window,
+        )
+
+        if confidence is None:
+            return
+
+        self.tugas_massal = TugasLatar(
+            self.window,
+            "Membuat usulan anotasi gambar train",
+            lambda: AnotasiMassal(folder).jalankan(
+                model_path,
+                confidence,
+                batas,
+            ),
+            self.anotasi_massal_selesai,
+        )
+
+    def anotasi_massal_selesai(self, laporan):
+        if laporan["kandidat"] == 0:
+            messagebox.showinfo(
+                "Tidak ada kandidat",
+                "Tidak ditemukan gambar train tanpa file anotasi.\n"
+                "Periksa draf yang sudah ada melalui Buka Anotasi.",
+                parent=self.window,
+            )
+            return
+
+        pesan = (
+            f"Kandidat sebelum proses: {laporan['kandidat']}\n"
+            f"Draf tersimpan: {laporan['tersimpan']}\n"
+            f"Draf tanpa kotak: {laporan['tanpa_kotak']}\n"
+            f"Dilewati karena sudah ada anotasi: "
+            f"{laporan['dilewati']}\n"
+            f"Gagal dibaca/disimpan: {len(laporan['gagal'])}\n\n"
+            "Buka Anotasi untuk memeriksa hasil.\n"
+            "Perbaiki kotak dan label sebelum memilih selesai.\n"
+            "Draf tanpa kotak tetap harus diperiksa."
+        )
+
+        if laporan["gagal"]:
+            detail = "\n".join(laporan["gagal"])
+            print(detail, flush=True)
+
+            pesan += (
+                "\n\nContoh kesalahan:\n"
+                + "\n".join(laporan["gagal"][:3])
+                + "\nDetail lengkap tersedia di Terminal."
+            )
+
+        if laporan["dihentikan"]:
+            pesan += (
+                "\n\nProses berhenti lebih awal:\n"
+                + laporan["dihentikan"]
+                + "\nDraf yang sudah tersimpan tetap tersedia."
+            )
+
+        if laporan["gagal"] or laporan["dihentikan"]:
+            messagebox.showwarning(
+                "Hasil usulan anotasi",
+                pesan,
+                parent=self.window,
+            )
+        else:
+            messagebox.showinfo(
+                "Usulan anotasi selesai",
+                pesan,
+                parent=self.window,
+            )
 
     def buat_tampilan(self):
         utama = ttk.Frame(self.window, padding=14)
@@ -184,6 +306,38 @@ class AplikasiAudit:
         ttk.Label(
             bar_anotasi,
             text="Menyiapkan gambar train, val, dan test.",
+        ).pack(side="left", padx=10)
+
+        ttk.Button(
+            bar_anotasi,
+            text="Progres Anotasi",
+            command=self.lihat_progres_anotasi,
+        ).pack(side="left", padx=6)
+
+        bar_massal = ttk.Frame(utama)
+        bar_massal.pack(fill="x", pady=(0, 6))
+
+        ttk.Button(
+            bar_massal,
+            text="Usulkan Banyak Gambar",
+            command=self.usulkan_anotasi_massal,
+        ).pack(side="left")
+
+        ttk.Button(
+            bar_massal,
+            text="Deteksi Foto Baru",
+            command=self.buka_deteksi,
+        ).pack(side="left", padx=6)
+
+        ttk.Button(
+            bar_massal,
+            text="Evaluasi Data Test",
+            command=self.evaluasi_data_test,
+        ).pack(side="left", padx=6)
+
+        ttk.Label(
+            bar_massal,
+            text="Train tanpa anotasi → usulan disimpan sebagai draf.",
         ).pack(side="left", padx=10)
 
         self.progres = ttk.Progressbar(
@@ -840,6 +994,9 @@ class AplikasiAudit:
                                 parent=self.window)
 
     def tutup_aplikasi(self):
+        if TugasLatar.cegah_tutup(self.window):
+            return
+
         if self.sibuk:
             messagebox.showinfo(
                 "Proses berlangsung",
@@ -1045,3 +1202,245 @@ class AplikasiAudit:
                 str(error),
                 parent=self.window,
             )
+    def lihat_progres_anotasi(self):
+        if TugasLatar.cegah_tutup(self.window):
+            return
+
+        if self.sibuk:
+            messagebox.showinfo(
+                "Proses berlangsung",
+                "Tunggu sampai audit atau ekspor selesai.",
+                parent=self.window,
+            )
+            return
+
+        folder = filedialog.askdirectory(
+            parent=self.window,
+            title="Pilih folder hasil Ekspor untuk Anotasi",
+            initialdir=self.root.parent,
+        )
+
+        if not folder:
+            return
+
+        self.tugas_ringkasan = TugasLatar(
+            self.window,
+            "Memeriksa progres anotasi",
+            lambda: RingkasanAnotasi(folder).hitung(),
+            self.tampilkan_progres_anotasi,
+        )
+
+    def tampilkan_progres_anotasi(self, hasil):
+        panel = tk.Toplevel(self.window)
+        panel.title("Progres Anotasi Dataset")
+        panel.geometry("1080x650")
+        panel.minsize(800, 500)
+        panel.transient(self.window)
+
+        utama = ttk.Frame(panel, padding=12)
+        utama.pack(fill="both", expand=True)
+
+        ttk.Label(
+            utama,
+            text="Progres Anotasi Dataset",
+            font=("Helvetica", 17, "bold"),
+        ).pack(anchor="w")
+
+        ttk.Label(
+            utama,
+            text=hasil["folder"],
+            wraplength=950,
+        ).pack(anchor="w", pady=(4, 8))
+
+        status = hasil["status"]
+        total = hasil["jumlah"]
+        ditinjau = status["selesai"] + status["negatif"]
+        persen = 100 * ditinjau / total if total else 0
+
+        ttk.Label(
+            utama,
+            text=(
+                f"Total: {total} gambar | "
+                f"Ditinjau dan valid: {ditinjau} "
+                f"({persen:.1f}%)\n"
+                f"Belum: {status['belum']} | "
+                f"Draf: {status['draf']} | "
+                f"Bermasalah: {status['bermasalah']}"
+            ),
+        ).pack(anchor="w", pady=(0, 8))
+
+        area = ttk.Frame(utama)
+        area.pack(fill="both", expand=True)
+        area.rowconfigure(0, weight=1)
+        area.columnconfigure(0, weight=1)
+
+        kolom = (
+            "bagian",
+            "kategori",
+            "total",
+            "belum",
+            "draf",
+            "selesai",
+            "negatif",
+            "bermasalah",
+            "progres",
+        )
+
+        tabel = ttk.Treeview(
+            area,
+            columns=kolom,
+            show="headings",
+            height=12,
+        )
+
+        for nama in kolom:
+            tabel.heading(nama, text=nama.capitalize())
+            tabel.column(
+                nama,
+                width=160 if nama == "kategori" else 90,
+                minwidth=65,
+                anchor="w" if nama == "kategori" else "center",
+            )
+
+        vertikal = ttk.Scrollbar(
+            area,
+            orient="vertical",
+            command=tabel.yview,
+        )
+        horizontal = ttk.Scrollbar(
+            area,
+            orient="horizontal",
+            command=tabel.xview,
+        )
+
+        tabel.configure(
+            yscrollcommand=vertikal.set,
+            xscrollcommand=horizontal.set,
+        )
+
+        tabel.grid(row=0, column=0, sticky="nsew")
+        vertikal.grid(row=0, column=1, sticky="ns")
+        horizontal.grid(row=1, column=0, sticky="ew")
+
+        for baris in hasil["tabel"]:
+            tabel.insert("", "end", values=baris)
+
+        ttk.Label(
+            utama,
+            text=(
+                "Kategori menunjukkan kategori sumber gambar. "
+                "Progres = (selesai + negatif) / total gambar.\n"
+                "Ringkasan membaca anotasi yang sudah disimpan. "
+                "Validasi otomatis tidak menilai ketepatan visual kotak."
+            ),
+            wraplength=950,
+            justify="left",
+        ).pack(anchor="w", pady=10)
+
+        if hasil["masalah"]:
+            ttk.Label(
+                utama,
+                text="Detail gambar atau anotasi bermasalah",
+            ).pack(anchor="w")
+
+            area_detail = ttk.Frame(utama)
+            area_detail.pack(fill="both", expand=True)
+
+            detail = tk.Text(
+                area_detail,
+                height=6,
+                wrap="word",
+            )
+            scroll_detail = ttk.Scrollbar(
+                area_detail,
+                orient="vertical",
+                command=detail.yview,
+            )
+            detail.configure(
+                yscrollcommand=scroll_detail.set,
+            )
+
+            detail.pack(side="left", fill="both", expand=True)
+            scroll_detail.pack(side="right", fill="y")
+
+            detail.insert(
+                "1.0",
+                "\n\n".join(hasil["masalah"]),
+            )
+            detail.configure(state="disabled")
+
+        ttk.Button(
+            utama,
+            text="Tutup",
+            command=panel.destroy,
+        ).pack(anchor="e", pady=(10, 0))
+
+    def buka_deteksi(self):
+        if TugasLatar.cegah_tutup(self.window):
+            return
+
+        if self.sibuk:
+            messagebox.showinfo(
+                "Proses berlangsung",
+                "Tunggu sampai audit atau ekspor selesai.",
+                parent=self.window,
+            )
+            return
+
+        self.jendela_deteksi = JendelaDeteksi(self.window)
+
+    def evaluasi_data_test(self):
+        if TugasLatar.cegah_tutup(self.window):
+            return
+
+        if self.sibuk:
+            messagebox.showinfo(
+                "Proses berlangsung",
+                "Tunggu sampai audit atau ekspor selesai.",
+                parent=self.window,
+            )
+            return
+
+        folder = filedialog.askdirectory(
+            parent=self.window,
+            title="Pilih folder ekspor dengan anotasi test lengkap",
+            initialdir=self.root.parent,
+        )
+
+        if not folder:
+            return
+
+        model_path = filedialog.askopenfilename(
+            parent=self.window,
+            title="Pilih best.pt model akhir",
+            initialdir=Path(folder) / "pelatihan",
+            filetypes=[("Bobot YOLO", "*.pt")],
+        )
+
+        if not model_path:
+            return
+
+        self.tugas_evaluasi = TugasLatar(
+            self.window,
+            "Mengevaluasi model pada data test",
+            lambda: EvaluasiModel(folder).jalankan(model_path),
+            self.evaluasi_test_selesai,
+        )
+
+    def evaluasi_test_selesai(self, hasil):
+        folder, laporan = hasil
+        metrik = laporan["keseluruhan"]
+
+        messagebox.showinfo(
+            "Evaluasi test selesai",
+            f"Jumlah gambar: "
+            f"{laporan['dataset']['jumlah_gambar']}\n\n"
+            f"Precision: {metrik['precision']:.2%}\n"
+            f"Recall: {metrik['recall']:.2%}\n"
+            f"mAP50: {metrik['mAP50']:.2%}\n"
+            f"mAP50–95: {metrik['mAP50_95']:.2%}\n\n"
+            f"Laporan tersimpan di:\n{folder}\n\n"
+            f"Grafik tersimpan di:\n"
+            f"{laporan['folder_grafik']}",
+            parent=self.window,
+        )

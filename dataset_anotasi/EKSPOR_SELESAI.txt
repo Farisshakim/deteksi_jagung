@@ -1,0 +1,2 @@
+Ekspor 2000 gambar selesai.
+Periksa daftar_anotasi.csv untuk memulai anotasi.

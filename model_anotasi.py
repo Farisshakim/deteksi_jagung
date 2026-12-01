@@ -6,6 +6,33 @@ from penyimpanan_anotasi import PenyimpananAnotasi
 
 
 class ModelAnotasi:
+    def muat_prediksi(self, model_path):
+        from ultralytics import YOLO
+
+        path = Path(model_path).resolve()
+        stat = path.stat()
+
+        kunci = (
+            str(path),
+            stat.st_mtime_ns,
+            stat.st_size,
+        )
+
+        if getattr(self, "_kunci_prediksi", None) != kunci:
+            model = YOLO(str(path))
+            expected = dict(
+                enumerate(PenyimpananAnotasi.KELAS)
+            )
+
+            if model.task != "detect" or model.names != expected:
+                raise ValueError(
+                    "Pilih best.pt tiga penyakit proyek ini."
+                )
+
+            self._model_prediksi = model
+            self._kunci_prediksi = kunci
+
+        return self._model_prediksi
     @staticmethod
     def perangkat():
         import torch
@@ -56,7 +83,7 @@ class ModelAnotasi:
     ):
         from ultralytics import YOLO
 
-        model = YOLO(str(model_path))
+        model = self.muat_prediksi(model_path)
 
         expected = dict(
             enumerate(PenyimpananAnotasi.KELAS)

@@ -551,5 +551,8 @@ class JendelaAnotasi:
         )
 
     def tutup(self):
+        if TugasLatar.cegah_tutup(self.window):
+            return
+
         if self.boleh_pindah():
             self.window.destroy()
