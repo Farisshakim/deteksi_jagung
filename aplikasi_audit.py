@@ -31,7 +31,7 @@ from konfigurasi import DATABASE, DATASET_DIR, KELAS, KOLOM_AUDIT, KOLOM_SPLIT, 
 class AplikasiAudit:
     def __init__(self, window):
         self.window = window
-        self.window.title("Audit Dataset Daun Jagung")
+        self.window.title("Sistem Deteksi Penyakit Daun Jagung — YOLOv8")
         self.window.geometry("1080x710")
         self.window.minsize(850, 550)
 
@@ -172,14 +172,95 @@ class AplikasiAudit:
             )
 
     def buat_tampilan(self):
-        utama = ttk.Frame(self.window, padding=14)
-        utama.pack(fill="both", expand=True)
+        judul = "Sistem Deteksi Penyakit Daun Jagung — YOLOv8"
 
-        ttk.Label(
-            utama,
-            text="Audit Dataset Daun Jagung",
-            font=("Helvetica", 20, "bold"),
-        ).pack(anchor="w")
+        self.window.title(judul)
+
+        tab = ttk.Notebook(self.window)
+        tab.pack(
+            fill="both",
+            expand=True,
+            padx=10,
+            pady=10,
+        )
+
+        # TAB DATASET
+        utama = ttk.Frame(tab, padding=12)
+        tab.add(utama, text="Dataset")
+
+        self.riwayat_model = tk.StringVar(
+            value="Belum ada pelatihan pada sesi ini."
+        )
+
+        self.info_uji = tk.StringVar(
+            value="Belum ada evaluasi pada sesi ini."
+        )
+
+        # TAB ANOTASI, PELATIHAN, DAN PENGUJIAN
+        for nama, tindakan, info in (
+            (
+                "Anotasi",
+                [
+                    ("Buka Anotasi", self.buka_anotasi),
+                    (
+                        "Progres Anotasi",
+                        self.lihat_progres_anotasi,
+                    ),
+                    (
+                        "Usulkan Banyak Gambar",
+                        self.usulkan_anotasi_massal,
+                    ),
+                ],
+                None,
+            ),
+            (
+                "Pelatihan",
+                [
+                    (
+                        "Latih Model YOLOv8",
+                        self.latih_model_awal,
+                    ),
+                ],
+                self.riwayat_model,
+            ),
+            (
+                "Pengujian",
+                [
+                    (
+                        "Deteksi Gambar",
+                        self.buka_deteksi,
+                    ),
+                    (
+                        "Evaluasi Data Test",
+                        self.evaluasi_data_test,
+                    ),
+                ],
+                self.info_uji,
+            ),
+        ):
+            halaman = ttk.Frame(tab, padding=18)
+            tab.add(halaman, text=nama)
+
+            for teks, fungsi in tindakan:
+                ttk.Button(
+                    halaman,
+                    text=teks,
+                    command=fungsi,
+                ).pack(
+                    anchor="w",
+                    pady=5,
+                )
+
+            if info is not None:
+                ttk.Label(
+                    halaman,
+                    textvariable=info,
+                    wraplength=740,
+                    justify="left",
+                ).pack(
+                    anchor="w",
+                    pady=12,
+                )
 
         bar_folder = ttk.Frame(utama)
         bar_folder.pack(fill="x", pady=(10, 5))
@@ -259,87 +340,23 @@ class AplikasiAudit:
             command=self.ekspor_audit,
         )
 
-        self.btn_pilih = ttk.Button(
+        self.btn_anotasi = ttk.Button(
             aksi,
-            text="Seleksi 500/Kelas",
-            command=self.seleksi,
-        )
-
-        self.btn_split = ttk.Button(
-            aksi,
-            text="Ekspor Split Dataset",
-            command=self.ekspor_split,
+            text="Siapkan Dataset",
+            command=self.ekspor_untuk_anotasi,
+            state="disabled",
         )
 
         for tombol in (
             self.btn_audit,
             self.btn_mirip,
+            self.btn_anotasi,
             self.btn_csv,
-            self.btn_pilih,
-            self.btn_split,
         ):
-            tombol.pack(side="left", padx=(0, 5))
-
-        bar_anotasi = ttk.Frame(utama)
-        bar_anotasi.pack(fill="x", pady=(0, 6))
-
-        self.btn_anotasi = ttk.Button(
-            bar_anotasi,
-            text="Ekspor untuk Anotasi",
-            command=self.ekspor_untuk_anotasi,
-            state="disabled",
-        )
-        self.btn_anotasi.pack(side="left")
-
-        ttk.Button(
-            bar_anotasi,
-            text="Buka Anotasi",
-            command=self.buka_anotasi,
-        ).pack(side="left", padx=6)
-
-        ttk.Button(
-            bar_anotasi,
-            text="Latih Model Awal",
-            command=self.latih_model_awal,
-        ).pack(side="left", padx=6)
-
-        ttk.Label(
-            bar_anotasi,
-            text="Menyiapkan gambar train, val, dan test.",
-        ).pack(side="left", padx=10)
-
-        ttk.Button(
-            bar_anotasi,
-            text="Progres Anotasi",
-            command=self.lihat_progres_anotasi,
-        ).pack(side="left", padx=6)
-
-        bar_massal = ttk.Frame(utama)
-        bar_massal.pack(fill="x", pady=(0, 6))
-
-        ttk.Button(
-            bar_massal,
-            text="Usulkan Banyak Gambar",
-            command=self.usulkan_anotasi_massal,
-        ).pack(side="left")
-
-        ttk.Button(
-            bar_massal,
-            text="Deteksi Foto Baru",
-            command=self.buka_deteksi,
-        ).pack(side="left", padx=6)
-
-        ttk.Button(
-            bar_massal,
-            text="Evaluasi Data Test",
-            command=self.evaluasi_data_test,
-        ).pack(side="left", padx=6)
-
-        ttk.Label(
-            bar_massal,
-            text="Train tanpa anotasi → usulan disimpan sebagai draf.",
-        ).pack(side="left", padx=10)
-
+            tombol.pack(
+                side="left",
+                padx=(0, 6),
+            )
         self.progres = ttk.Progressbar(
             utama,
             mode="determinate",
@@ -489,12 +506,16 @@ class AplikasiAudit:
         )
 
     def pelatihan_selesai(self, model_path):
+        self.riwayat_model.set(
+            "Pelatihan berhasil diselesaikan.\n\n"
+            "Model YOLOv8n terakhir\n"
+            f"{model_path}"
+        )
+
         messagebox.showinfo(
             "Pelatihan selesai",
-            "Model pembantu anotasi tersimpan di:\n\n"
-            f"{model_path}\n\n"
-            "Buka Anotasi, lalu gunakan Usulkan Kotak "
-            "dan pilih file model ini.",
+            "Model berhasil dilatih.\n\n"
+            f"Lokasi best.pt:\n{model_path}",
             parent=self.window,
         )
 
@@ -509,8 +530,7 @@ class AplikasiAudit:
         for tombol in (
             self.btn_mirip,
             self.btn_csv,
-            self.btn_pilih,
-            self.btn_split,
+ 
             self.btn_anotasi,
         ):
             tombol.configure(state="disabled")
@@ -954,17 +974,42 @@ class AplikasiAudit:
                 label = {k: folder.get(v, v) for k, v in state["label"].items()}
                 return selektor.pilih(pasangan, label)
             hasil, konflik, _ = pilihan()
-            for k, anggota in konflik:
+            disisihkan = set(state.get("grup_disisihkan", []))
+            tertunda = [(k, a) for k, a in konflik if k not in disisihkan]
+
+            for indeks, (kunci, anggota) in enumerate(tertunda):
                 contoh = {kelas: rel for kelas, rel, _ in anggota}
-                opsi = [(f"Label benar: {kelas}", kelas) for kelas in sorted(contoh)]
-                v = dialog(self.window, "Tinjau konflik label", list(contoh.values()),
-                           opsi + [("Sisihkan grup ini", None), ("Lewati sisanya", "selesai")],
-                           self.root)
-                if v == "selesai":
+                opsi = [(f"Label benar: {k}", k) for k in sorted(contoh)]
+                opsi.extend([
+                    ("Sisihkan grup ini", "__sisihkan__"),
+                    ("Sisihkan semua konflik tersisa", "__sisihkan_sisa__"),
+                    ("Tunda peninjauan", "selesai"),
+                ])
+
+                nilai_dialog = dialog(
+                    self.window,
+                    "Tinjau konflik label",
+                    list(contoh.values()),
+                    opsi,
+                    self.root,
+                )
+
+                if nilai_dialog == "selesai":
                     break
-                if v is not None:
-                    state["label"][k] = self.folder_kelas[v].get()
-                    simpan(STATE, lambda f: json.dump(state, f, indent=2))
+
+                if nilai_dialog == "__sisihkan_sisa__":
+                    disisihkan.update(k for k, _ in tertunda[indeks:])
+                elif nilai_dialog == "__sisihkan__":
+                    disisihkan.add(kunci)
+                else:
+                    state["label"][kunci] = self.folder_kelas[nilai_dialog].get()
+
+                state["grup_disisihkan"] = sorted(disisihkan)
+                simpan(STATE, lambda f: json.dump(state, f, indent=2))
+
+                if nilai_dialog == "__sisihkan_sisa__":
+                    break
+
             hasil, _, tinjau = pilihan()
         except (ValueError, KeyError, OSError) as error:
             messagebox.showerror("Seleksi gagal", str(error), parent=self.window)
@@ -1049,8 +1094,7 @@ class AplikasiAudit:
             self.btn_audit,
             self.btn_mirip,
             self.btn_csv,
-            self.btn_pilih,
-            self.btn_split,
+
             self.btn_anotasi,
         ):
             tombol.configure(state="disabled")
@@ -1164,8 +1208,6 @@ class AplikasiAudit:
 
         for tombol in (
             self.btn_csv,
-            self.btn_pilih,
-            self.btn_split,
             self.btn_anotasi,
         ):
             tombol.configure(state="normal")
@@ -1431,16 +1473,24 @@ class AplikasiAudit:
         folder, laporan = hasil
         metrik = laporan["keseluruhan"]
 
-        messagebox.showinfo(
-            "Evaluasi test selesai",
-            f"Jumlah gambar: "
+        informasi = (
+            "HASIL EVALUASI YOLOv8\n\n"
+            f"Jumlah gambar : "
             f"{laporan['dataset']['jumlah_gambar']}\n\n"
-            f"Precision: {metrik['precision']:.2%}\n"
-            f"Recall: {metrik['recall']:.2%}\n"
-            f"mAP50: {metrik['mAP50']:.2%}\n"
-            f"mAP50–95: {metrik['mAP50_95']:.2%}\n\n"
-            f"Laporan tersimpan di:\n{folder}\n\n"
-            f"Grafik tersimpan di:\n"
-            f"{laporan['folder_grafik']}",
+            f"Precision     : {metrik['precision']:.2%}\n"
+            f"Recall        : {metrik['recall']:.2%}\n"
+            f"mAP50         : {metrik['mAP50']:.2%}\n"
+            f"mAP50-95      : {metrik['mAP50_95']:.2%}\n\n"
+            "Lokasi laporan:\n"
+            f"{folder}\n\n"
+            "Lokasi grafik:\n"
+            f"{laporan['folder_grafik']}"
+        )
+
+        self.info_uji.set(informasi)
+
+        messagebox.showinfo(
+            "Evaluasi selesai",
+            informasi,
             parent=self.window,
         )

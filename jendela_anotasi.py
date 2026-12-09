@@ -62,6 +62,8 @@ class JendelaAnotasi:
         )
         self.status = tk.StringVar(value="draf")
         self.info = tk.StringVar()
+        self.info = tk.StringVar()
+        self.pasang_filter()
 
         ttk.Label(
             self.window,
@@ -209,32 +211,94 @@ class JendelaAnotasi:
     def ubah_status(self, event=None):
         self.kotor = True
 
-    def buka(self, posisi):
+    def pasang_filter(self):
+        self.semua_rows = self.rows
+        self.filter_aktif = ("Semua", "Semua")
+
+        self.filter_bagian = tk.StringVar(self.window, value="Semua")
+        self.filter_kategori = tk.StringVar(self.window, value="Semua")
+
+        bar = ttk.Frame(self.window)
+        bar.pack(fill="x", padx=10, pady=6)
+
+        kategori = sorted({
+            row["kategori_asal"] for row in self.semua_rows
+        })
+
+        for judul, variabel, opsi in (
+            ("Bagian dataset", self.filter_bagian,
+             ("Semua", "Train", "Validasi", "Test")),
+            ("Kategori sumber", self.filter_kategori,
+             ("Semua", *kategori)),
+        ):
+            ttk.Label(bar, text=judul).pack(side="left")
+
+            pilihan = ttk.Combobox(
+                bar,
+                textvariable=variabel,
+                values=opsi,
+                state="readonly",
+                width=16,
+            )
+            pilihan.pack(side="left", padx=(4, 12))
+            pilihan.bind("<<ComboboxSelected>>", self.ubah_filter)
+
+    def ubah_filter(self, event=None):
+        bagian = self.filter_bagian.get()
+        kategori = self.filter_kategori.get()
+
+        if (bagian, kategori) == self.filter_aktif:
+            return
+
+        kode = {
+            "Semua": None,
+            "Train": "train",
+            "Validasi": "val",
+            "Test": "test",
+        }[bagian]
+
+        cocok = [
+            row for row in self.semua_rows
+            if (kode is None or row["bagian"] == kode)
+            and (kategori == "Semua" or row["kategori_asal"] == kategori)
+        ]
+
+        if not cocok:
+            messagebox.showinfo(
+                "Anotasi",
+                "Tidak ada gambar untuk pilihan ini.",
+                parent=self.window,
+            )
+        elif self.boleh_pindah() and self.buka(0, daftar=cocok):
+            self.filter_aktif = (bagian, kategori)
+            return
+
+        # Kembalikan pilihan jika pengguna membatalkan perpindahan
+        # atau gambar pertama pada daftar baru gagal dibuka.
+        self.filter_bagian.set(self.filter_aktif[0])
+        self.filter_kategori.set(self.filter_aktif[1])
+
+    def buka(self, posisi, daftar=None):
+        rows = self.rows if daftar is None else daftar
+
         try:
-            row = self.rows[posisi]
+            row = rows[posisi]
             path, _ = self.repo.lokasi(row)
 
             with Image.open(path) as sumber:
                 gambar = sumber.convert("RGB")
 
-            status, kotak, versi = self.repo.baca(
-                row,
-                gambar.size,
-            )
+            status, kotak, versi = self.repo.baca(row, gambar.size)
 
-        except (
-            OSError,
-            ValueError,
-            KeyError,
-            TypeError,
-        ) as error:
+        except (OSError, ValueError, KeyError, TypeError) as error:
             messagebox.showerror(
                 "Gagal membuka",
                 str(error),
                 parent=self.window,
             )
-            return
+            return False
 
+        self.rows = rows
         self.posisi = posisi
         self.gambar = gambar
         self.kotak = kotak
@@ -247,13 +311,14 @@ class JendelaAnotasi:
             self.kelas.set(row["kategori_asal"])
 
         self.info.set(
-            f"{posisi + 1}/{len(self.rows)}"
+            f"{posisi + 1}/{len(rows)}"
             f" | {row['bagian']}"
             f" | Kategori sumber: {row['kategori_asal']}\n"
             f"{row['file_ekspor']}"
         )
 
         self.gambar_ulang()
+        return True
 
     def gambar_ulang(self, event=None):
         if self.gambar is None:

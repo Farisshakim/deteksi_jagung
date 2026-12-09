@@ -220,8 +220,35 @@ class PengeksporDataset:
                     writer.writeheader()
                     writer.writerows(records)
 
-                # Folder tujuan sudah dimiliki oleh proses ekspor ini.
-                # Penanda selesai ditulis setelah seluruh hasil dipindah.
+                for nama, kolom in (
+                    (
+                        "dataset_terpilih.csv",
+                        ("kelas", "file"),
+                    ),
+                    (
+                        "split_dataset_jagung.csv",
+                        (
+                            "file",
+                            "kelas",
+                            "grup",
+                            "bagian",
+                            "alasan",
+                        ),
+                    ),
+                ):
+                    with (staging / nama).open(
+                        "w",
+                        encoding="utf-8-sig",
+                        newline="",
+                    ) as file:
+                        writer = csv.DictWriter(
+                            file,
+                            fieldnames=kolom,
+                            extrasaction="ignore",
+                        )
+
+                        writer.writeheader()
+                        writer.writerows(self.manifest)
                 for item in staging.iterdir():
                     shutil.move(str(item), str(tujuan / item.name))
 
