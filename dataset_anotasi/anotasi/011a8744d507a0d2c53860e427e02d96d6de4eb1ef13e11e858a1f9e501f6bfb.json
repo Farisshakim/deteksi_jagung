@@ -1,0 +1,39 @@
+{
+  "file": "images/val/5c43a02dc9b3ce10c313407eea7edc0b0ec2ecbbf86de4dca4ea30d83ee54ea9.jpg",
+  "sha256": "5c43a02dc9b3ce10c313407eea7edc0b0ec2ecbbf86de4dca4ea30d83ee54ea9",
+  "ukuran": [
+    256,
+    256
+  ],
+  "orientasi": "piksel_asli",
+  "status": "selesai",
+  "kotak": [
+    {
+      "kelas": "Blight",
+      "xyxy": [
+        133.01067615658363,
+        136.19928825622776,
+        164.44128113879003,
+        186.76156583629893
+      ]
+    },
+    {
+      "kelas": "Common Rust",
+      "xyxy": [
+        41.90747330960854,
+        10.932384341637011,
+        87.00355871886121,
+        57.85053380782918
+      ]
+    },
+    {
+      "kelas": "Common Rust",
+      "xyxy": [
+        144.39857651245552,
+        9.565836298932384,
+        193.1387900355872,
+        74.70462633451957
+      ]
+    }
+  ]
+}

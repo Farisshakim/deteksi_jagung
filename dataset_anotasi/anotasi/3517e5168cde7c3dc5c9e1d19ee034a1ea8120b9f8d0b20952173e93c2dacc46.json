@@ -1,0 +1,21 @@
+{
+  "file": "images/train/d0085f5154a7d0b6be09c4746b2d881e2fac12436464f7d480887e0942723586.jpg",
+  "sha256": "d0085f5154a7d0b6be09c4746b2d881e2fac12436464f7d480887e0942723586",
+  "ukuran": [
+    256,
+    256
+  ],
+  "orientasi": "piksel_asli",
+  "status": "selesai",
+  "kotak": [
+    {
+      "kelas": "Gray Leaf Spot",
+      "xyxy": [
+        142.12099644128114,
+        57.395017793594306,
+        204.52669039145908,
+        226.84697508896798
+      ]
+    }
+  ]
+}

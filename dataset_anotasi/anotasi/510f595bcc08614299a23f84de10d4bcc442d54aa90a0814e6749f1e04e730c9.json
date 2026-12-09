@@ -1,0 +1,30 @@
+{
+  "file": "images/train/b60ffeed5284cd8ffa43303622afec903397320de11d1edd0761c9a31fc8ab17.jpg",
+  "sha256": "b60ffeed5284cd8ffa43303622afec903397320de11d1edd0761c9a31fc8ab17",
+  "ukuran": [
+    256,
+    256
+  ],
+  "orientasi": "piksel_asli",
+  "status": "selesai",
+  "kotak": [
+    {
+      "kelas": "Common Rust",
+      "xyxy": [
+        24.597864768683273,
+        200.4270462633452,
+        58.761565836298935,
+        248.25622775800713
+      ]
+    },
+    {
+      "kelas": "Common Rust",
+      "xyxy": [
+        95.20284697508897,
+        185.85053380782918,
+        150.77580071174378,
+        256
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "file": "images/val/17c121716b95edfe209097e6d2a5c152fb4a21e9e02e8f4f21afc643c18c9d17.jpg",
+  "sha256": "17c121716b95edfe209097e6d2a5c152fb4a21e9e02e8f4f21afc643c18c9d17",
+  "ukuran": [
+    256,
+    256
+  ],
+  "orientasi": "piksel_asli",
+  "status": "selesai",
+  "kotak": [
+    {
+      "kelas": "Blight",
+      "xyxy": [
+        30.06405693950178,
+        1.3665480427046264,
+        137.5658362989324,
+        176.28469750889678
+      ]
+    },
+    {
+      "kelas": "Gray Leaf Spot",
+      "xyxy": [
+        205.43772241992883,
+        12.754448398576512,
+        256,
+        102.49110320284697
+      ]
+    }
+  ]
+}

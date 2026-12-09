@@ -1,0 +1,30 @@
+{
+  "file": "images/train/10d6d02a952ff04cdba541215d9f8b22cf9eef472eaba1da8f18fa16f7eb5215.jpg",
+  "sha256": "10d6d02a952ff04cdba541215d9f8b22cf9eef472eaba1da8f18fa16f7eb5215",
+  "ukuran": [
+    256,
+    256
+  ],
+  "orientasi": "piksel_asli",
+  "status": "selesai",
+  "kotak": [
+    {
+      "kelas": "Gray Leaf Spot",
+      "xyxy": [
+        128.4555160142349,
+        8.654804270462634,
+        239.14590747330962,
+        256
+      ]
+    },
+    {
+      "kelas": "Common Rust",
+      "xyxy": [
+        6.377224199288256,
+        69.23843416370107,
+        67.87188612099644,
+        207.25978647686833
+      ]
+    }
+  ]
+}

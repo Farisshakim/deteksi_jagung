@@ -1,0 +1,30 @@
+{
+  "file": "images/val/c3e0da22f2b986af18105694f899ed50e7ce49ed51b5a80c4fa0d9f164cbaf94.jpg",
+  "sha256": "c3e0da22f2b986af18105694f899ed50e7ce49ed51b5a80c4fa0d9f164cbaf94",
+  "ukuran": [
+    256,
+    256
+  ],
+  "orientasi": "piksel_asli",
+  "status": "selesai",
+  "kotak": [
+    {
+      "kelas": "Common Rust",
+      "xyxy": [
+        100.2135231316726,
+        2.7330960854092528,
+        141.66548042704628,
+        31.88612099644128
+      ]
+    },
+    {
+      "kelas": "Common Rust",
+      "xyxy": [
+        55.11743772241993,
+        145.30960854092527,
+        102.94661921708185,
+        209.08185053380782
+      ]
+    }
+  ]
+}

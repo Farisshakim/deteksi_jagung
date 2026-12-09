@@ -1,0 +1,30 @@
+{
+  "file": "images/train/79c9bccd2b8f4fe45690887b6a2a13b24d05679d2d72c99472a2b300bd74becc.jpg",
+  "sha256": "79c9bccd2b8f4fe45690887b6a2a13b24d05679d2d72c99472a2b300bd74becc",
+  "ukuran": [
+    256,
+    256
+  ],
+  "orientasi": "piksel_asli",
+  "status": "selesai",
+  "kotak": [
+    {
+      "kelas": "Blight",
+      "xyxy": [
+        122.07829181494662,
+        48.74021352313167,
+        167.17437722419928,
+        181.29537366548044
+      ]
+    },
+    {
+      "kelas": "Gray Leaf Spot",
+      "xyxy": [
+        8.199288256227758,
+        38.263345195729535,
+        79.7153024911032,
+        206.80427046263344
+      ]
+    }
+  ]
+}

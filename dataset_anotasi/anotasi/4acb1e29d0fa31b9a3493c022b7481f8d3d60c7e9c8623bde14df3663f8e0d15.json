@@ -1,0 +1,30 @@
+{
+  "file": "images/train/117be95a90ea6cf2e7d7c23acf456ea095b45582e2cefd7e809c9bbd11ee2bc9.jpg",
+  "sha256": "117be95a90ea6cf2e7d7c23acf456ea095b45582e2cefd7e809c9bbd11ee2bc9",
+  "ukuran": [
+    256,
+    256
+  ],
+  "orientasi": "piksel_asli",
+  "status": "selesai",
+  "kotak": [
+    {
+      "kelas": "Common Rust",
+      "xyxy": [
+        15.03202846975089,
+        129.36654804270464,
+        92.92526690391459,
+        239.14590747330962
+      ]
+    },
+    {
+      "kelas": "Blight",
+      "xyxy": [
+        161.28937728937728,
+        18.285714285714285,
+        256,
+        170.66666666666666
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "file": "images/train/ef2cd288e89783e1283809841490bfcd70fbe48a56720ee75b57a9380d42c493.jpg",
+  "sha256": "ef2cd288e89783e1283809841490bfcd70fbe48a56720ee75b57a9380d42c493",
+  "ukuran": [
+    256,
+    256
+  ],
+  "orientasi": "piksel_asli",
+  "status": "selesai",
+  "kotak": [
+    {
+      "kelas": "Common Rust",
+      "xyxy": [
+        150.77580071174378,
+        71.06049822064057,
+        188.12811387900356,
+        148.4982206405694
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "file": "images/val/0024a015776ef9867fc9c25fbca8d9dfb2ab38c46b0f5d38aff4f102523eef0f.jpg",
+  "sha256": "0024a015776ef9867fc9c25fbca8d9dfb2ab38c46b0f5d38aff4f102523eef0f",
+  "ukuran": [
+    256,
+    256
+  ],
+  "orientasi": "piksel_asli",
+  "status": "selesai",
+  "kotak": [
+    {
+      "kelas": "Blight",
+      "xyxy": [
+        48.2846975088968,
+        77.8932384341637,
+        97.93594306049822,
+        189.49466192170817
+      ]
+    }
+  ]
+}

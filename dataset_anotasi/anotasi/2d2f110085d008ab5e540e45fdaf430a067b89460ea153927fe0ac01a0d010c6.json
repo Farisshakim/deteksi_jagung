@@ -1,0 +1,21 @@
+{
+  "file": "images/train/eef5a57824278ec80ddf58e5daa1eb7bc3064d6750854292b4886621791ec148.jpg",
+  "sha256": "eef5a57824278ec80ddf58e5daa1eb7bc3064d6750854292b4886621791ec148",
+  "ukuran": [
+    256,
+    256
+  ],
+  "orientasi": "piksel_asli",
+  "status": "selesai",
+  "kotak": [
+    {
+      "kelas": "Blight",
+      "xyxy": [
+        127.54448398576513,
+        18.676156583629894,
+        215.91459074733095,
+        243.70106761565836
+      ]
+    }
+  ]
+}
