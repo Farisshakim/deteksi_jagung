@@ -644,12 +644,10 @@ class AplikasiAudit:
 
                 if self.hasil:
                     self.btn_csv.configure(state="normal")
-                    self.btn_pilih.configure(state="normal")
-                    self.btn_split.configure(state="normal")
                     self.btn_anotasi.configure(state="normal")
+
                 if self.pasangan:
                     self.btn_mirip.configure(state="normal")
-
             elif jenis == "error":
                 self.akhiri_audit()
                 self.ringkasan.set("Audit terhenti.")
