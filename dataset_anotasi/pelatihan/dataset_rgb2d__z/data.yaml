@@ -1,0 +1,10 @@
+{
+  "path": "/Users/accountmac/Coding/deteksi_jagung2/dataset_anotasi/pelatihan/dataset_rgb2d__z",
+  "train": "images/train",
+  "val": "images/val",
+  "names": [
+    "Blight",
+    "Common Rust",
+    "Gray Leaf Spot"
+  ]
+}
